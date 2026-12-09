@@ -3,7 +3,7 @@ import math
 from fastapi.testclient import TestClient
 
 from api.routes.scaling import _fit_group_means, _power_law_fit
-from main import app
+from main import _allowed_origins, app
 
 client = TestClient(app)
 
@@ -80,6 +80,15 @@ def test_cors_preflight_allows_deployed_frontend_origin() -> None:
     )
     assert response.status_code == 200
     assert response.headers["access-control-allow-origin"] == "https://causalsetlabfrontend.vercel.app"
+
+
+def test_configured_cors_origins_extend_the_builtin_allowlist(monkeypatch) -> None:
+    monkeypatch.setenv("ALLOWED_ORIGINS", "https://preview.example,http://localhost:3000")
+    assert _allowed_origins() == [
+        "http://localhost:3000",
+        "https://causalsetlabfrontend.vercel.app",
+        "https://preview.example",
+    ]
 
 
 def test_thickness_api_returns_seeded_ensemble_and_sourced_definition() -> None:
