@@ -16,11 +16,17 @@ from api.routes import (
 )
 from api.routes.health import info_router
 
+DEFAULT_ALLOWED_ORIGINS = (
+    "http://localhost:3000",
+    "https://causalsetlabfrontend.vercel.app",
+)
+
 
 def _allowed_origins() -> list[str]:
-    configured = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
+    configured = os.getenv("ALLOWED_ORIGINS", "")
+    candidates = [*DEFAULT_ALLOWED_ORIGINS, *configured.split(",")]
     origins = []
-    for candidate in configured.split(","):
+    for candidate in candidates:
         origin = candidate.strip().rstrip("/")
         if not origin:
             continue
@@ -37,7 +43,8 @@ def _allowed_origins() -> list[str]:
             or parsed.fragment
         ):
             raise ValueError(f"Invalid frontend origin in ALLOWED_ORIGINS: {candidate!r}")
-        origins.append(origin)
+        if origin not in origins:
+            origins.append(origin)
     return origins
 
 

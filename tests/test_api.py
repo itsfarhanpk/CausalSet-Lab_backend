@@ -69,6 +69,19 @@ def test_cors_preflight_for_configured_development_origin() -> None:
     assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
 
 
+def test_cors_preflight_allows_deployed_frontend_origin() -> None:
+    response = client.options(
+        "/api/v1/causal-graph",
+        headers={
+            "Origin": "https://causalsetlabfrontend.vercel.app",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == "https://causalsetlabfrontend.vercel.app"
+
+
 def test_thickness_api_returns_seeded_ensemble_and_sourced_definition() -> None:
     response = client.post(
         "/api/v1/geodesic-thickness",
